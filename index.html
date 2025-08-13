@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Falla Poble Massanassa · Ventas Barra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --white:#FFFFFF; /* Blanco */
+      --red:#DF0209;   /* Rojo corporativo */
+      --gold:#FFEB79;  /* Dorado */
+      --bg:#fafafa;
+      --ink:#1f2937;
+      --muted:#6b7280;
+      --card:#ffffff;
+      --ok:#16a34a;
+      --warn:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--ink); font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif;
+      display:flex; flex-direction:column; min-height:100vh;
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background:linear-gradient(180deg, rgba(0,0,128,1) 0%, rgba(0,0,128,0.92) 100%); /* azul marino #000080 */
+      color:var(--white);
+      border-bottom:4px solid var(--gold);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:12px 16px; display:flex; align-items:center; gap:16px}
+    .logo{height:48px; width:auto}
+    .brand{font-weight:800; letter-spacing:0.3px}
+    .chip{background:var(--gold); color:#111827; padding:4px 10px; border-radius:999px; font-weight:700; font-size:12px}
+
+    main{max-width:1100px; width:100%; margin:16px auto; padding:0 16px; display:grid; grid-template-columns:2fr 1fr; gap:16px}
+    @media (max-width: 960px){ main{grid-template-columns:1fr} }
+
+    .card{background:var(--card); border:1px solid #e5e7eb; border-radius:16px; box-shadow:0 4px 14px rgba(0,0,0,0.06)}
+    .card h2{margin:0; padding:14px 16px; border-bottom:1px solid #f3f4f6; font-size:16px}
+    .card .body{padding:16px}
+
+    .grid{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+    @media (max-width:720px){ .grid{grid-template-columns:repeat(2,1fr)} }
+
+    .btn{cursor:pointer; border:none; border-radius:12px; padding:12px 14px; font-weight:700; transition:transform .05s ease, box-shadow .2s ease; display:inline-flex; align-items:center; gap:8px}
+    .btn:active{transform:translateY(1px)}
+    .btn.primary{background:var(--red); color:var(--white)}
+    .btn.secondary{background:#111827; color:var(--white)}
+    .btn.ghost{background:transparent; border:1px solid #e5e7eb; color:#111827}
+    /* Contraste en cabecera */
+    header .btn.ghost{ color:#FFFFFF; border-color: rgba(255,255,255,0.5); }
+    header .btn.ghost:hover{ background: rgba(255,255,255,0.10); }
+    .btn.warn{background:var(--warn); color:#111827}
+    .btn.ok{background:var(--ok); color:var(--white)}
+    .btn.block{width:100%; justify-content:center}
+
+    .product{
+      background:var(--white); border:1px solid #e5e7eb; border-radius:14px; padding:12px; display:flex; flex-direction:column; gap:10px;
+    }
+    .product .name{font-weight:800}
+    .price{color:var(--muted); font-weight:700}
+    .qtyRow{display:flex; gap:8px; align-items:center}
+    .qtyRow input{width:72px; padding:8px; border-radius:10px; border:1px solid #e5e7eb; text-align:center; font-weight:700}
+
+    .toolbar{display:flex; flex-wrap:wrap; gap:8px}
+
+    .totals{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+    .kpi{background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px}
+    .kpi .label{font-size:12px; color:var(--muted)}
+    .kpi .value{font-weight:800; font-size:20px}
+
+    .list{display:flex; flex-direction:column; gap:8px; max-height:360px; overflow:auto}
+    .row{display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:center; background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:10px}
+
+    .right{display:flex; gap:8px; flex-wrap:wrap}
+
+    dialog{border:none; border-radius:16px; padding:0; width:min(720px, 92vw)}
+    dialog::backdrop{background:rgba(0,0,0,.35)}
+    .modalHead{display:flex; align-items:center; justify-content:space-between; padding:16px; border-bottom:1px solid #f3f4f6}
+
+    .table{width:100%; border-collapse:collapse}
+    .table th,.table td{padding:10px; border-bottom:1px solid #f3f4f6; text-align:left}
+    .table th{font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+
+    .pill{padding:2px 8px; border-radius:999px; font-size:12px; font-weight:800}
+    .pill.open{background:var(--gold); color:#111827}
+    .pill.closed{background:#e5e7eb; color:#111827}
+
+    .footer{padding:16px; text-align:center; color:#6b7280}
+
+    .hint{font-size:12px; color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img class="logo" src="https://i.postimg.cc/d01ZBpQQ/Falla-PM.png" alt="Logo Falla Poble Massanassa" />
+      <div style="flex:1">
+        <div class="brand">Falla Poble Massanassa · Ventas Barra</div>
+        <div id="sessionBadge" class="chip">Caja cerrada</div>
+      </div>
+      <div class="right">
+        <button class="btn ghost" id="btnLogin">Vendedor</button>
+        <button class="btn ok" id="btnOpen">Abrir caja</button>
+        <button class="btn warn" id="btnClose" disabled>Cerrar caja</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Productos</h2>
+      <div class="body">
+        <div class="toolbar" style="margin-bottom:10px">
+          <button class="btn primary" id="btnExportPDF">Descargar resumen PDF</button>
+          <button class="btn secondary" id="btnManage">Gestionar productos</button>
+          <span class="hint">Todos los cambios se comparten entre dispositivos.</span>
+        </div>
+        <div id="products" class="grid"></div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <h2>Registro del día</h2>
+      <div class="body">
+        <div class="totals">
+          <div class="kpi">
+            <div class="label">Total recaudado</div>
+            <div class="value" id="kpiTotal">0,00€</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Operaciones</div>
+            <div class="value" id="kpiOps">0</div>
+          </div>
+        </div>
+        <div style="height:8px"></div>
+        <div class="toolbar">
+          <button class="btn ghost" id="btnModeSale">Modo Venta</button>
+          <button class="btn ghost" id="btnModeRefund">Modo Devolución</button>
+          <span class="hint">En devoluciones, las cantidades se restan.</span>
+        </div>
+        <div style="height:8px"></div>
+        <div id="list" class="list"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="footer">Hecho con ♥ por la Falla Poble Massanassa</div>
+
+  <!-- Modales -->
+  <dialog id="dlgLogin">
+    <div class="modalHead"><strong>Identifícate</strong><button class="btn ghost" onclick="dlgLogin.close()">Cerrar</button></div>
+    <div class="body" style="padding:16px">
+      <label>Nombre del vendedor</label>
+      <input id="sellerInput" style="width:100%; padding:12px; border:1px solid #e5e7eb; border-radius:12px; margin-top:6px" placeholder="Ej. Adrián" />
+      <div style="height:12px"></div>
+      <button class="btn primary block" id="btnSaveSeller">Guardar</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlgManage">
+    <div class="modalHead"><strong>Gestionar productos</strong><button class="btn ghost" onclick="dlgManage.close()">Cerrar</button></div>
+    <div class="body" style="padding:16px">
+      <table class="table" id="tblProducts">
+        <thead><tr><th>Producto</th><th>Precio (€)</th><th>Activo</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div style="display:flex; gap:8px; margin-top:12px">
+        <input id="newName" placeholder="Nuevo producto" style="flex:2; padding:10px; border:1px solid #e5e7eb; border-radius:10px" />
+        <input id="newPrice" type="number" step="0.01" placeholder="Precio" style="flex:1; padding:10px; border:1px solid #e5e7eb; border-radius:10px" />
+        <button class="btn ok" id="btnAddProduct">Añadir</button>
+      </div>
+      <div style="height:10px"></div>
+      <button class="btn primary" id="btnSaveProducts">Guardar cambios para todos</button>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/plugin/utc.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dayjs@1/plugin/timezone.js"></script>
+  <script>dayjs.extend(dayjs_plugin_utc); dayjs.extend(dayjs_plugin_timezone);</script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.3/dist/jspdf.plugin.autotable.min.js"></script>
+
+  <script>
+    /********************* CONFIG **********************/
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwYUyzf0Exj3GsXHW83sJZLhcIJROEGypTjHxbAr0m_SsWxoKIsqsZmJdSO0hUAPONr/exec';
+
+    /********** Estado local de la UI **********/
+    const state = {
+      products: {}, // {name: {price, active}}
+      mode: 'SALE',
+      sessionId: null,
+      seller: localStorage.getItem('seller') || '',
+      isOpen: false,
+      todayOps: [], // operaciones del día en memoria
+
+      // Modo turbo
+      salesLastRow: 1,
+      queue: [],
+      flushing: false
+    };
+
+    const q = (s,root=document)=>root.querySelector(s);
+    const qa = (s,root=document)=>[...root.querySelectorAll(s)];
+
+    const elProducts = q('#products');
+    const elList = q('#list');
+    const kpiTotal = q('#kpiTotal');
+    const kpiOps = q('#kpiOps');
+    const sessionBadge = q('#sessionBadge');
+
+    const btnLogin = q('#btnLogin');
+    const btnOpen = q('#btnOpen');
+    const btnClose = q('#btnClose');
+    const btnModeSale = q('#btnModeSale');
+    const btnModeRefund = q('#btnModeRefund');
+    const btnExportPDF = q('#btnExportPDF');
+    const btnManage = q('#btnManage');
+
+    const dlgLogin = q('#dlgLogin');
+    const dlgManage = q('#dlgManage');
+
+    const sellerInput = q('#sellerInput');
+    const btnSaveSeller = q('#btnSaveSeller');
+
+    const tblProducts = q('#tblProducts tbody');
+    const btnAddProduct = q('#btnAddProduct');
+    const btnSaveProducts = q('#btnSaveProducts');
+    const newName = q('#newName');
+    const newPrice = q('#newPrice');
+
+    const DEFAULT_PRODUCTS = {
+      "Cubata F": 3,
+      "Cubata NF": 5,
+      "Chupito F": 1,
+      "Chupito NF": 1.5,
+      "Litrona": 2.5,
+      "Quinto": 1,
+      "Refresco": 1.5,
+      "Agua": 1,
+      "Tapa": 1,
+      "Quinto + Tapa": 1.5,
+      "Refresco + Tapa": 2,
+    };
+
+    /******************** HELPERS *********************/
+    function euro(n){ return (n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'}); }
+    function toast(msg){
+      const t = document.createElement('div');
+      t.textContent = msg; t.style.position='fixed'; t.style.bottom='16px'; t.style.left='50%'; t.style.transform='translateX(-50%)';
+      t.style.background='var(--red)'; t.style.color='white'; t.style.padding='10px 14px'; t.style.borderRadius='999px'; t.style.boxShadow='0 10px 30px rgba(0,0,0,.2)'; t.style.zIndex=9999;
+      document.body.appendChild(t); setTimeout(()=>t.remove(), 1800);
+    }
+    async function call(action, payload={}){
+      const res = await fetch(SCRIPT_URL,{
+        method:'POST',
+        mode:'cors',
+        headers:{ 'Content-Type':'text/plain' },
+        body: JSON.stringify({action, payload})
+      });
+      let data;
+      try{ data = await res.json(); }catch(e){ throw new Error('Respuesta no válida del servidor'); }
+      if(!res.ok || data?.ok === false){
+        throw new Error(data?.error || 'Error en el servidor');
+      }
+      return data;
+    }
+
+    /******************** RENDER **********************/
+    function renderHeader(){
+      btnLogin.textContent = state.seller? `Vendedor: ${state.seller}` : 'Vendedor';
+      sessionBadge.textContent = state.isOpen? `Caja abierta · ${state.sessionId?.slice(-6)}` : 'Caja cerrada';
+      sessionBadge.className = 'chip ' + (state.isOpen? 'open' : 'closed');
+      btnOpen.disabled = state.isOpen;
+      btnClose.disabled = !state.isOpen;
+    }
+
+    function renderProducts(){
+      elProducts.innerHTML='';
+      Object.entries(state.products).filter(([n,p])=>p.active!==false).forEach(([name,meta])=>{
+        const card = document.createElement('div');
+        card.className='product';
+        const price = typeof meta === 'number'? meta : meta.price;
+        card.innerHTML = `
+          <div class="name">${name}</div>
+          <div class="price">${price.toFixed(2)}€</div>
+          <div class="qtyRow">
+            <input type="number" step="1" min="1" value="1" />
+            <button class="btn primary" data-name="${name}">Añadir ${state.mode==='SALE'?'venta':'devolución'}</button>
+          </div>
+        `;
+        card.querySelector('button').addEventListener('click', ()=>{
+          if(!state.isOpen){ toast('Abre la caja para registrar.'); return; }
+          const qty = Number(card.querySelector('input').value||1);
+          const type = state.mode; // SALE | REFUND
+          const op = { sessionId: state.sessionId, seller: state.seller||'Anónimo', product:name, qty, price, type };
+          addOpOptimistic(op);  // pinta al instante
+          enqueue(op);          // envía en lote
+        });
+        elProducts.appendChild(card);
+      });
+    }
+
+    function renderList(){
+      elList.innerHTML='';
+      state.todayOps.slice().reverse().forEach(op=>{
+        const row = document.createElement('div'); row.className='row';
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:800">${op.product} × ${op.qty}</div>
+            <div class="hint">${op.type==='REFUND'?'Devolución':'Venta'} • ${dayjs(op.time).format('HH:mm')} • ${op.seller}</div>
+          </div>
+          <div style="font-weight:800">${euro(op.amount)}</div>
+          <button class="btn ghost" title="Eliminar" aria-label="Eliminar">✕</button>
+        `;
+        row.querySelector('button').addEventListener('click', async()=>{
+          if(!confirm('¿Eliminar esta operación?')) return;
+          try{
+            await call('deleteOp', {id: op.id});
+            await loadDay(); // recarga lista tras borrar
+          }catch(e){ toast('No se pudo eliminar'); }
+        });
+        elList.appendChild(row);
+      });
+      const total = state.todayOps.reduce((s,op)=> s + (op.type==='REFUND'? -op.amount : op.amount), 0);
+      kpiTotal.textContent = euro(total);
+      kpiOps.textContent = String(state.todayOps.length);
+    }
+
+    function openLogin(){ sellerInput.value = state.seller||''; dlgLogin.showModal(); sellerInput.focus(); }
+
+    function buildManageTable(){
+      tblProducts.innerHTML='';
+      Object.entries(state.products).forEach(([name,meta])=>{
+        const price = typeof meta==='number'? meta : meta.price; const active = meta.active!==false;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input data-k="name" value="${name}" style="width:100%; padding:8px; border:1px solid #e5e7eb; border-radius:10px"></td>
+          <td><input data-k="price" type="number" step="0.01" value="${price}" style="width:120px; padding:8px; border:1px solid #e5e7eb; border-radius:10px"></td>
+          <td><input data-k="active" type="checkbox" ${active? 'checked':''}></td>
+          <td><button class="btn ghost">Borrar</button></td>
+        `;
+        tr.querySelector('button').addEventListener('click', ()=>{ tr.remove(); });
+        tblProducts.appendChild(tr);
+      });
+    }
+
+    /******************* PDF RESUMEN ******************/
+    async function generatePDF(){
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({unit:'pt', format:'a4'});
+
+      // Cargar logo como dataURL
+      const logoData = await toDataURL('https://i.postimg.cc/d01ZBpQQ/Falla-PM.png');
+
+      // Cabecera
+      doc.setFillColor(0,0,128); /* azul marino #000080 */
+      doc.rect(0,0,595,90,'F');
+      doc.addImage(logoData, 'PNG', 24, 18, 54, 54);
+      doc.setTextColor(255,255,255);
+      doc.setFontSize(18); doc.setFont(undefined,'bold');
+      doc.text('Resumen de ventas', 90, 40);
+      doc.setFontSize(12); doc.setFont(undefined,'normal');
+      doc.text(`Fecha: ${dayjs().format('YYYY-MM-DD')}  ·  Sesión: ${state.sessionId||'-'}  ·  Vendedor: ${state.seller||'-'}`, 90, 64);
+
+      // Tabla por producto
+      const agg = aggregateByProduct(state.todayOps);
+      const rows = Object.entries(agg).map(([name,info])=>[name, info.qty, info.price.toFixed(2), info.amount.toFixed(2)]);
+      doc.setTextColor(0);
+      doc.setFontSize(14); doc.setFont(undefined,'bold');
+      doc.text('Detalle por producto', 24, 120);
+      doc.autoTable({
+        startY: 130,
+        head: [['Producto','Cantidad','P. Unitario (€)','Importe (€)']],
+        body: rows,
+        styles: { fontSize: 11 },
+        headStyles: { fillColor:[255,235,121], textColor:[17,24,39] },
+        alternateRowStyles: { fillColor: [248,250,252] },
+        margin: { left:24, right:24 },
+      });
+
+      const total = state.todayOps.reduce((s,op)=> s + (op.type==='REFUND'? -op.amount : op.amount), 0);
+      const y = doc.lastAutoTable.finalY + 24;
+      doc.setFontSize(12);
+      doc.text(`TOTAL DEL DÍA: ${total.toFixed(2)}€`, 24, y);
+
+      // Pie
+      doc.setFillColor(255,235,121); doc.rect(0, 822, 595, 20, 'F');
+      doc.setTextColor(17,24,39); doc.setFontSize(10);
+      doc.text('Falla Poble Massanassa · Generado por la App de Ventas', 24, 836);
+
+      doc.save(`Resumen_ventas_${dayjs().format('YYYY-MM-DD')}.pdf`);
+    }
+
+    function aggregateByProduct(ops){
+      const map = {};
+      for(const op of ops){
+        const sign = op.type==='REFUND' ? -1 : 1;
+        if(!map[op.product]) map[op.product] = {qty:0, price:op.price, amount:0};
+        map[op.product].qty += sign * Number(op.qty);
+        map[op.product].amount += sign * Number(op.amount);
+      }
+      return map;
+    }
+
+    function toDataURL(url){
+      return new Promise((resolve,reject)=>{
+        const img = new Image(); img.crossOrigin='anonymous'; img.onload=()=>{
+          const c = document.createElement('canvas'); c.width=img.width; c.height=img.height;
+          const ctx=c.getContext('2d'); ctx.drawImage(img,0,0); resolve(c.toDataURL('image/png'));
+        }; img.onerror=reject; img.src=url + (url.includes('?')?'&':'?') + 't=' + Date.now();
+      });
+    }
+
+    /************ MODO TURBO: cola + lote + sync ***********/
+    function addOpOptimistic(op){
+      // pinta al instante en UI
+      const amount = Number(op.qty) * Number(op.price);
+      const now = new Date().toISOString();
+      state.todayOps.push({
+        id: 'local-' + Math.random().toString(36).slice(2),
+        time: now,
+        sessionId: op.sessionId,
+        seller: op.seller,
+        product: op.product,
+        qty: op.qty,
+        price: op.price,
+        amount: amount,
+        type: op.type || 'SALE'
+      });
+      renderList();
+    }
+
+    function enqueue(op){
+      state.queue.push(op);
+      scheduleFlush();
+    }
+
+    let flushTimer = null;
+    function scheduleFlush(){
+      if (flushTimer) return;
+      flushTimer = setTimeout(flushQueue, 600); // agrupa clics en ~0,6s
+    }
+
+    async function flushQueue(){
+      clearTimeout(flushTimer); flushTimer = null;
+      if (state.flushing || state.queue.length === 0) return;
+      state.flushing = true;
+      const batch = state.queue.splice(0, state.queue.length);
+      try{
+        const res = await call('logBatch', { ops: batch });
+        state.salesLastRow = res.lastRow || state.salesLastRow;
+      }catch(e){
+        toast('Error guardando lote. Reintentando…');
+        state.queue.unshift(...batch);
+        setTimeout(scheduleFlush, 1200);
+      }finally{
+        state.flushing = false;
+      }
+    }
+
+    async function pollNewOps(){
+      try{
+        const res = await call('getDaySince', { fromRow: state.salesLastRow });
+        if (res.ops && res.ops.length){
+          const existingIds = new Set(state.todayOps.map(o => o.id));
+          res.ops.forEach(o => { if (!existingIds.has(o.id)) state.todayOps.push(o); });
+          state.salesLastRow = res.lastRow || state.salesLastRow;
+          renderList();
+        } else {
+          state.salesLastRow = res.lastRow || state.salesLastRow;
+        }
+      }catch(e){
+        // silencio
+      }
+    }
+
+    /******************* CARGA & SYNC *****************/
+    async function loadConfig(){
+      try{
+        const res = await call('getConfig', {});
+        state.products = res.products || Object.fromEntries(Object.entries(DEFAULT_PRODUCTS).map(([n,p])=>[n,{price:p, active:true}]));
+        state.isOpen = !!res.isOpen; state.sessionId = res.sessionId || null; state.seller = state.seller || res.seller || '';
+      }catch(e){
+        console.warn('Fallo getConfig, usando local.');
+        state.products = Object.fromEntries(Object.entries(DEFAULT_PRODUCTS).map(([n,p])=>[n,{price:p, active:true}]));
+      }
+      renderHeader(); renderProducts();
+    }
+
+    async function loadDay(){
+      try{
+        const res = await call('getDay', {});
+        state.todayOps = res.ops || [];
+        // Sonda para conocer la última fila real
+        const probe = await call('getDaySince', { fromRow: 9999999 });
+        state.salesLastRow = probe.lastRow || 1;
+      }catch(e){ state.todayOps = []; }
+      renderList();
+    }
+
+    /********************** INIT **********************/
+    function bindEvents(){
+      btnLogin.addEventListener('click', openLogin);
+      btnOpen.addEventListener('click', async()=>{
+        if(!state.seller){ openLogin(); return; }
+        try{
+          const res = await call('openCash', {seller: state.seller});
+          state.isOpen = true; state.sessionId = res.sessionId; toast('Caja abierta');
+          renderHeader(); await loadDay();
+        }catch(e){ toast('No se pudo abrir la caja'); }
+      });
+      btnClose.addEventListener('click', async()=>{
+        if(!confirm('¿Cerrar la caja? Se guardará el cierre del día.')) return;
+        try{
+          await call('closeCash', {sessionId: state.sessionId});
+          state.isOpen = false; toast('Caja cerrada'); renderHeader();
+        }catch(e){ toast('No se pudo cerrar'); }
+      });
+      btnModeSale.addEventListener('click', ()=>{ state.mode='SALE'; toast('Modo Venta'); renderProducts(); });
+      btnModeRefund.addEventListener('click', ()=>{ state.mode='REFUND'; toast('Modo Devolución'); renderProducts(); });
+      btnExportPDF.addEventListener('click', generatePDF);
+      btnManage.addEventListener('click', ()=>{ buildManageTable(); dlgManage.showModal(); });
+
+      btnSaveSeller.addEventListener('click', ()=>{ state.seller = sellerInput.value.trim(); localStorage.setItem('seller', state.seller); renderHeader(); dlgLogin.close(); });
+
+      btnAddProduct.addEventListener('click', ()=>{
+        const n = newName.value.trim(); const p = parseFloat(newPrice.value);
+        if(!n || isNaN(p)) return toast('Rellena nombre y precio');
+        state.products[n] = {price:p, active:true}; buildManageTable(); newName.value=''; newPrice.value='';
+      });
+      btnSaveProducts.addEventListener('click', async()=>{
+        const rows = qa('tr', tblProducts);
+        const obj = {};
+        for(const tr of rows){
+          const name = q('input[data-k="name"]', tr).value.trim();
+          const price = parseFloat(q('input[data-k="price"]', tr).value);
+          const active = q('input[data-k="active"]', tr).checked;
+          if(!name || isNaN(price)) continue;
+          obj[name] = {price, active};
+        }
+        try{
+          await call('saveProducts', {products: obj});
+          state.products = obj; renderProducts(); dlgManage.close(); toast('Productos guardados');
+        }catch(e){ toast('No se pudo guardar'); }
+      });
+    }
+
+    (async function start(){
+      bindEvents();
+      await loadConfig();
+      await loadDay();
+      setInterval(pollNewOps, 30000); // sync incremental cada 30s
+    })();
+  </script>
+
+  <!-- ========== NOTAS BACKEND ==========
+    Asegúrate de haber añadido en Code.gs las rutas:
+      case 'logBatch':     return json(logBatch_(ss, p.ops || []));
+      case 'getDaySince':  return json(getDaySince_(ss, p.fromRow || 1));
+    ...y las funciones logBatch_ y getDaySince_ como te pasé.
+  -->
+</body>
+</html>
